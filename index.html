@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Illumined — Scripture with Explanations</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1B1F3B">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Work+Sans:wght@400;500;600;700&display=swap');
+
+  :root{
+    --ink:#1B1F3B;
+    --ink-deep:#12142A;
+    --parchment:#F3ECD9;
+    --parchment-dim:#E7DDBF;
+    --gold:#C9A227;
+    --gold-bright:#E4C558;
+    --ember:#A63D40;
+    --text-soft:#B9BAD6;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--ink);
+    background-image:
+      radial-gradient(circle at 20% 0%, rgba(201,162,39,0.10), transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(166,61,64,0.10), transparent 45%);
+    color:var(--parchment);
+    font-family:'Work Sans', sans-serif;
+    min-height:100vh;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:0 0 60px;}
+
+  header{
+    padding:28px 20px 18px;
+    text-align:center;
+    border-bottom:1px solid rgba(201,162,39,0.25);
+  }
+  header .mark{
+    display:inline-flex;align-items:center;gap:10px;
+    color:var(--gold-bright);
+    font-family:'Work Sans',sans-serif;
+    font-size:11px;letter-spacing:3px;text-transform:uppercase;
+    margin-bottom:8px;
+  }
+  header .mark::before, header .mark::after{content:"";width:22px;height:1px;background:var(--gold);opacity:.6;}
+  h1{
+    font-family:'Cormorant Garamond', serif;
+    font-weight:700;
+    font-size:40px;
+    margin:0;
+    letter-spacing:0.5px;
+  }
+  header p{
+    color:var(--text-soft);
+    font-size:14px;
+    margin:6px 0 0;
+  }
+
+  nav.books{
+    display:flex;gap:8px;overflow-x:auto;
+    padding:16px 16px 4px;
+    scrollbar-width:none;
+  }
+  nav.books::-webkit-scrollbar{display:none;}
+  .book-btn{
+    flex:0 0 auto;
+    background:transparent;
+    border:1px solid rgba(201,162,39,0.35);
+    color:var(--parchment);
+    font-family:'Work Sans',sans-serif;
+    font-size:13px;
+    padding:8px 16px;
+    border-radius:999px;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:all .15s ease;
+  }
+  .book-btn.active{
+    background:var(--gold);
+    color:var(--ink-deep);
+    border-color:var(--gold);
+    font-weight:600;
+  }
+
+  .passage-label{
+    padding:18px 20px 6px;
+    font-family:'Cormorant Garamond',serif;
+    font-style:italic;
+    font-size:19px;
+    color:var(--gold-bright);
+  }
+
+  .search-row{
+    padding:6px 16px 16px;
+  }
+  .search-row input{
+    width:100%;
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(201,162,39,0.3);
+    color:var(--parchment);
+    padding:11px 14px;
+    border-radius:10px;
+    font-size:14px;
+    font-family:'Work Sans',sans-serif;
+  }
+  .search-row input::placeholder{color:var(--text-soft);}
+  .search-row input:focus{outline:none;border-color:var(--gold);}
+
+  .verse-card{
+    margin:0 16px 12px;
+    background:linear-gradient(180deg, rgba(243,236,217,0.03), rgba(243,236,217,0.015));
+    border:1px solid rgba(201,162,39,0.18);
+    border-left:3px solid var(--gold);
+    border-radius:4px 10px 10px 4px;
+    overflow:hidden;
+  }
+  .verse-head{
+    display:flex;
+    align-items:baseline;
+    gap:12px;
+    padding:16px 18px 14px;
+    cursor:pointer;
+  }
+  .verse-num{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:700;
+    color:var(--gold-bright);
+    font-size:20px;
+    flex:0 0 auto;
+    min-width:20px;
+  }
+  .verse-text{
+    font-family:'Cormorant Garamond',serif;
+    font-size:19px;
+    line-height:1.5;
+    color:var(--parchment);
+  }
+  .verse-text .dropcap{
+    float:left;
+    font-size:44px;
+    line-height:0.75;
+    padding:4px 6px 0 0;
+    color:var(--gold);
+    font-weight:700;
+  }
+  .chevron{
+    margin-left:auto;
+    flex:0 0 auto;
+    color:var(--gold);
+    font-size:12px;
+    transform:rotate(0deg);
+    transition:transform .2s ease;
+    align-self:center;
+  }
+  .verse-card.open .chevron{transform:rotate(180deg);}
+
+  .explain{
+    max-height:0;
+    overflow:hidden;
+    transition:max-height .28s ease;
+    background:var(--parchment);
+    color:var(--ink-deep);
+  }
+  .verse-card.open .explain{max-height:400px;}
+  .explain-inner{
+    padding:16px 18px 20px;
+    border-top:1px dashed rgba(166,61,64,0.35);
+    font-size:14.5px;
+    line-height:1.6;
+  }
+  .explain-inner .tag{
+    display:inline-block;
+    font-size:10px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--ember);
+    font-weight:700;
+    margin-bottom:6px;
+  }
+
+  .empty{
+    padding:40px 24px;
+    text-align:center;
+    color:var(--text-soft);
+    font-size:14px;
+  }
+
+  footer{
+    padding:30px 24px 10px;
+    text-align:center;
+    color:var(--text-soft);
+    font-size:12px;
+    opacity:.7;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="mark">Illumined</div>
+    <h1>Scripture, Explained</h1>
+    <p>King James Version, with a plain-language note under every verse</p>
+  </header>
+
+  <nav class="books" id="bookNav"></nav>
+  <div class="passage-label" id="passageLabel"></div>
+
+  <div class="search-row">
+    <input type="text" id="searchBox" placeholder="Search verses or explanations…">
+  </div>
+
+  <div id="verseList"></div>
+</div>
+
+<script>
+const DATA = {
+  "Psalm 23": {
+    ref: "Psalm 23",
+    verses: [
+      {n:1, text:"The LORD is my shepherd; I shall not want.",
+       note:"David pictures God as a shepherd who provides everything needed — this isn't about having no desires, but about trusting that nothing essential will be missing."},
+      {n:2, text:"He maketh me to lie down in green pastures: he leadeth me beside the still waters.",
+       note:"Sheep won't rest unless they feel safe and full. The image is one of deep, provided-for rest, not exhaustion."},
+      {n:3, text:"He restoreth my soul: he leadeth me in the paths of righteousness for his name's sake.",
+       note:"Restoration comes before direction. God renews David first, then guides him — and the guiding is for God's own reputation, not just David's benefit."},
+      {n:4, text:"Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me; thy rod and thy staff they comfort me.",
+       note:"The comfort isn't the absence of danger — it's God's presence inside the danger. The rod (protection) and staff (guidance) are a shepherd's tools, still at work in the dark valley."},
+      {n:5, text:"Thou preparest a table before me in the presence of mine enemies: thou anointest my head with oil; my cup runneth over.",
+       note:"A table set in full view of enemies is a picture of provision that doesn't wait for the threat to disappear first. Anointing with oil signals honor and blessing, not just survival."},
+      {n:6, text:"Surely goodness and mercy shall follow me all the days of my life: and I will dwell in the house of the LORD for ever.",
+       note:"The psalm ends by turning the shepherding of one lifetime into a permanent home. Goodness and mercy aren't just given once — they pursue David continually."}
+    ]
+  },
+  "John 1": {
+    ref: "John 1:1–14",
+    verses: [
+      {n:1, text:"In the beginning was the Word, and the Word was with God, and the Word was God.",
+       note:"John opens by echoing Genesis 1:1 on purpose. \"The Word\" (Greek: Logos) is John's name for Jesus before He became human — eternal, distinct from the Father, yet fully God."},
+      {n:2, text:"The same was in the beginning with God.",
+       note:"John repeats the point for emphasis: the Word didn't come into existence at a point in time. He was already there at the very start."},
+      {n:3, text:"All things were made by him; and without him was not any thing made that was made.",
+       note:"Jesus isn't just present at creation — He's the agent of it. Nothing that exists came into being apart from Him."},
+      {n:4, text:"In him was life; and the life was the light of men.",
+       note:"Life itself is described as originating in Him, and that life is what gives people spiritual understanding — \"light\" here means insight and truth, not physical light."},
+      {n:5, text:"And the light shineth in darkness; and the darkness comprehended it not.",
+       note:"Darkness can't overpower or fully grasp the light. This sets up a theme John returns to often: people resisting truth even when it's right in front of them."},
+      {n:6, text:"There was a man sent from God, whose name was John.",
+       note:"This is John the Baptist, not the author. He's introduced as someone sent — his role is defined entirely by his mission from God."},
+      {n:7, text:"The same came for a witness, to bear witness of the Light, that all men through him might believe.",
+       note:"John the Baptist's whole purpose is pointing at someone else. He's a witness, not the main subject."},
+      {n:8, text:"He was not that Light, but was sent to bear witness of that Light.",
+       note:"A clarification, likely because some in the early church wrongly elevated John the Baptist. The text is careful to rule that out."},
+      {n:9, text:"That was the true Light, which lighteth every man that cometh into the world.",
+       note:"\"True\" here contrasts with anything false or partial. This Light is offered universally, to everyone who enters the world."},
+      {n:10, text:"He was in the world, and the world was made by him, and the world knew him not.",
+       note:"An irony: the world owes its existence to Him, yet doesn't recognize Him when He arrives in it."},
+      {n:11, text:"He came unto his own, and his own received him not.",
+       note:"\"His own\" likely refers to Israel, God's covenant people. Even those with the most reason to expect Him largely didn't accept Him."},
+      {n:12, text:"But as many as received him, to them gave he power to become the sons of God, even to them that believe on his name.",
+       note:"The turn of the passage: rejection isn't universal. Those who do receive Him are given a new status — not just forgiven, but adopted as children of God."},
+      {n:13, text:"Which were born, not of blood, nor of the will of the flesh, nor of the will of man, but of God.",
+       note:"This new birth isn't inherited, chosen by willpower, or arranged by other people. It originates with God alone."},
+      {n:14, text:"And the Word was made flesh, and dwelt among us, (and we beheld his glory, the glory as of the only begotten of the Father,) full of grace and truth.",
+       note:"The climax of the passage: the eternal Word became a real human being. \"Dwelt\" echoes the tabernacle in the Old Testament — God pitching His presence among His people again, this time in a person."}
+    ]
+  },
+  "John 3": {
+    ref: "John 3:16–21",
+    verses: [
+      {n:16, text:"For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.",
+       note:"Often read alone, but it's Jesus explaining Himself to Nicodemus. \"So loved\" points to the intensity of the love, shown specifically through the giving of the Son."},
+      {n:17, text:"For God sent not his Son into the world to condemn the world; but that the world through him might be saved.",
+       note:"Corrects a possible misreading of judgment language elsewhere in John — the purpose of Jesus' coming was rescue, not prosecution."},
+      {n:18, text:"He that believeth on him is not condemned: but he that believeth not is condemned already, because he hath not believed in the name of the only begotten Son of God.",
+       note:"Condemnation isn't something that starts at a future judgment for the unbeliever — John describes it as already the case, tied directly to the response to Jesus."},
+      {n:19, text:"And this is the condemnation, that light is come into the world, and men loved darkness rather than light, because their deeds are evil.",
+       note:"The reason given isn't a lack of evidence — it's preference. People choose darkness because it lets them keep doing what they don't want exposed."},
+      {n:20, text:"For every one that doeth evil hateth the light, neither cometh to the light, lest his deeds should be reproved.",
+       note:"Avoidance of the light is presented as a defense mechanism — staying away from Jesus protects a person from having their actions exposed."},
+      {n:21, text:"But he that doeth truth cometh to the light, that his deeds may be made manifest, that they are wrought in God.",
+       note:"The opposite move: coming toward the light on purpose, willing to be seen, because the actions in question were done in dependence on God rather than to be hidden."}
+    ]
+  }
+};
+
+const bookNav = document.getElementById('bookNav');
+const verseList = document.getElementById('verseList');
+const passageLabel = document.getElementById('passageLabel');
+const searchBox = document.getElementById('searchBox');
+
+let currentBook = Object.keys(DATA)[0];
+
+function renderNav(){
+  bookNav.innerHTML = '';
+  Object.keys(DATA).forEach(key=>{
+    const btn = document.createElement('button');
+    btn.className = 'book-btn' + (key===currentBook ? ' active':'');
+    btn.textContent = key;
+    btn.onclick = ()=>{ currentBook = key; searchBox.value=''; renderNav(); renderVerses(); };
+    bookNav.appendChild(btn);
+  });
+}
+
+function renderVerses(filterText){
+  const passage = DATA[currentBook];
+  passageLabel.textContent = passage.ref;
+  verseList.innerHTML = '';
+
+  const q = (filterText||'').trim().toLowerCase();
+  let shown = 0;
+
+  passage.verses.forEach((v, idx)=>{
+    if(q && !(v.text.toLowerCase().includes(q) || v.note.toLowerCase().includes(q))) return;
+    shown++;
+    const card = document.createElement('div');
+    card.className = 'verse-card';
+
+    const head = document.createElement('div');
+    head.className = 'verse-head';
+    head.innerHTML = `
+      <div class="verse-num">${v.n}</div>
+      <div class="verse-text">${idx===0 && !q ? '<span class="dropcap">'+v.text.charAt(0)+'</span>'+v.text.slice(1) : v.text}</div>
+      <div class="chevron">▾</div>
+    `;
+    head.onclick = ()=> card.classList.toggle('open');
+
+    const explain = document.createElement('div');
+    explain.className = 'explain';
+    explain.innerHTML = `<div class="explain-inner"><div class="tag">In plain words</div>${v.note}</div>`;
+
+    card.appendChild(head);
+    card.appendChild(explain);
+    verseList.appendChild(card);
+  });
+
+  if(shown===0){
+    verseList.innerHTML = `<div class="empty">No verses match "${filterText}" in this passage.<br>Try another book above.</div>`;
+  }
+}
+
+searchBox.addEventListener('input', (e)=> renderVerses(e.target.value));
+
+renderNav();
+renderVerses();
+</script>
+
+</body>
+</html>
